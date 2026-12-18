@@ -54,6 +54,16 @@ svg{width:22px;height:22px;fill:currentColor;flex:none}
 .fr img{width:22px;height:22px;object-fit:contain}
 .fr i{font-style:normal;color:var(--acc);font-weight:800;font-size:13px}
 .fr i.sc{color:var(--gold)}
+.st{width:100%;border-collapse:collapse;font-size:14px;background:#161616;border-radius:10px;overflow:hidden}
+@media(max-width:600px){.st{font-size:12.5px}.st th,.st td{padding:8px 3px!important}.st img{width:16px!important;height:16px!important}.st td.tm span{gap:5px!important}}
+.st td.tm span b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw;display:block}
+.st th{color:var(--gold);font-size:12px;text-align:center;padding:10px 6px;background:#1d1d1d}
+.st td{text-align:center;padding:9px 6px;border-top:1px solid #222}
+.st .tm{text-align:left}
+.st td.tm span{display:flex;align-items:center;gap:8px;font-weight:600}
+.st img{width:20px;height:20px;object-fit:contain}
+.st .pt{font-weight:800;color:#fff}
+.st tbody tr:nth-child(-n+4) td:first-child{color:var(--gold);font-weight:800}
 </style>
 </head>
 <body>
@@ -92,6 +102,7 @@ main{grid-row:1;background:var(--bg);border-radius:8px;overflow:auto;position:re
       <button data-v="home"><svg viewBox="0 0 24 24"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg>Accueil</button>
       <button data-v="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Rechercher</button>
       <button data-v="foot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z" fill="currentColor"/></svg>Programme foot</button>
+      <button data-v="stand"><svg viewBox="0 0 24 24"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/></svg>Classements</button>
     </nav>
   </div>
   <div class="lib">
@@ -284,7 +295,7 @@ video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
 {
 const B='https://iptv-org.github.io/iptv/';
 const FT='https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/';
-const PLS=[['RDC + chaînes en français + sport',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'countries/be.m3u',B+'countries/ci.m3u',B+'countries/cm.m3u',B+'countries/sn.m3u',FT+'playlist_france.m3u8',FT+'playlist_belgium.m3u8',FT+'playlist_switzerland.m3u8',FT+'playlist_canada.m3u8',B+'categories/sports.m3u'].join('|')],['🇨🇩 Toutes les chaînes congolaises',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'categories/religious.m3u',B+'categories/music.m3u'].join('|'),'Congo'],['⚽ Sport et foot (monde)',B+'categories/sports.m3u'],['🇮🇳 Chaînes indiennes (Bollywood)',B+'countries/in.m3u'],['🎬 Films en VF',[B+'languages/fra.m3u',B+'countries/fr.m3u',FT+'playlist_france.m3u8',B+'categories/movies.m3u'].join('|'),'🎬 Films'],['🎬 Films (monde)',B+'categories/movies.m3u'],['France (toutes sources)',B+'countries/fr.m3u|'+FT+'playlist_france.m3u8'],['En français',B+'languages/fra.m3u'],['Monde entier (toutes)',B+'index.m3u'],['Belgique',B+'countries/be.m3u'],['Côte d’Ivoire',B+'countries/ci.m3u'],['Cameroun',B+'countries/cm.m3u'],['Autre lien…','custom']];
+const PLS=[['RDC + chaînes en français + sport',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'countries/be.m3u',B+'countries/ci.m3u',B+'countries/cm.m3u',B+'countries/sn.m3u',FT+'playlist_france.m3u8',FT+'playlist_belgium.m3u8',FT+'playlist_switzerland.m3u8',FT+'playlist_canada.m3u8',B+'categories/sports.m3u'].join('|')],['🇨🇩 Toutes les chaînes congolaises',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'categories/religious.m3u',B+'categories/music.m3u'].join('|'),'Congo'],['⚽ Sport et foot (monde)',B+'categories/sports.m3u'],['🇮🇳 Chaînes indiennes (Bollywood)',B+'countries/in.m3u'],['🌍 Free-TV monde (Pluto TV, Samsung TV Plus…)','https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'],['🎬 Films en VF',[B+'languages/fra.m3u',B+'countries/fr.m3u',FT+'playlist_france.m3u8',B+'categories/movies.m3u'].join('|'),'🎬 Films'],['🎬 Films (monde)',B+'categories/movies.m3u'],['France (toutes sources)',B+'countries/fr.m3u|'+FT+'playlist_france.m3u8'],['En français',B+'languages/fra.m3u'],['Monde entier (toutes)',B+'index.m3u'],['Belgique',B+'countries/be.m3u'],['Côte d’Ivoire',B+'countries/ci.m3u'],['Cameroun',B+'countries/cm.m3u'],['Autre lien…','custom']];
 const CAT=[
  ['rdc','🇨🇩 RD Congo'],['congo','🇨🇬 Congo-Brazzaville'],['football','⚽ Football'],['inde','🇮🇳 Inde'],['movies','🎬 Films'],['animation','🧸 Dessins animés'],['kids','👶 Enfants'],['sports','⚽ Sport'],
  ['series','📺 Séries'],['news','📰 Info'],['music','🎵 Musique'],['religious','🙏 Religion'],
@@ -395,6 +406,7 @@ function suggest(n){
 
 
 /* ---------- Programme foot (source : ESPN, gratuite) ---------- */
+async function getJSON(u){try{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return await r.json()}catch(e){if(window.DjobiAndroid)throw e;const r=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent(u));return await r.json()}}
 const LEAGUES=[['uefa.champions','Ligue des champions'],['esp.1','LaLiga'],['eng.1','Premier League'],['fra.1','Ligue 1'],['ita.1','Serie A'],['ger.1','Bundesliga'],['uefa.europa','Ligue Europa'],['caf.champions','Ligue des champions CAF']];
 let matches=[];
 const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
@@ -403,9 +415,9 @@ async function loadMatches(){
   const range=ymd(dayStart(0))+'-'+ymd(dayStart(2));
   try{
     const res=await Promise.all(LEAGUES.map(async([code,lb])=>{try{
-      const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboard?dates='+range);const j=await r.json();
+      const j=await getJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboard?dates='+range);
       return (j.events||[]).map(e=>{const c=(e.competitions||[])[0]||{},cs=c.competitors||[],h=cs.find(x=>x.homeAway==='home')||cs[0]||{},a=cs.find(x=>x.homeAway==='away')||cs[1]||{},st=(e.status||{}).type||{};
-        return {t:new Date(e.date).getTime(),lb,home:(h.team||{}).displayName||'',away:(a.team||{}).displayName||'',hl:(h.team||{}).logo||'',al:(a.team||{}).logo||'',hs:h.score,as:a.score,state:st.state||'pre',detail:st.shortDetail||''}});
+        return {t:new Date(e.date).getTime(),lb,code,home:(h.team||{}).displayName||'',away:(a.team||{}).displayName||'',hl:(h.team||{}).logo||'',al:(a.team||{}).logo||'',hs:h.score,as:a.score,state:st.state||'pre',detail:st.shortDetail||''}});
     }catch(e){return []}}));
     matches=res.flat().filter(m=>m.t&&m.home&&m.away).sort((x,y)=>x.t-y.t);
   }catch(e){matches=[]}
@@ -430,7 +442,33 @@ function footDay(o){
 }
 function vFoot(){
   const d=view.day|0,lab=['Aujourd’hui','Demain','Après-demain'];
-  return `<div class="phead"><span class="big">⚽</span><div><small>Football</small><h1>Programme foot</h1><p>Ligue des champions, LaLiga, Premier League, Ligue 1, Serie A, Bundesliga, Europa, CAF</p></div></div><div class="ftabs">${lab.map((l,i)=>`<button data-day="${i}" class="${i===d?'on':''}">${l}<small>${esc(dayStart(i).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))}</small></button>`).join('')}</div><div id="fbody" style="padding:0 16px">${footDay(d)}</div><div style="padding:16px 24px"><button class="more" data-cat="⚽ Football">Voir les chaînes foot</button><p class="empty" style="padding:8px 0">Les grands matchs passent surtout sur des chaînes payantes. Le programme vient d’ESPN et se met à jour toutes les 2 minutes.</p></div>`;
+  return `<div class="phead"><span class="big">⚽</span><div><small>Football</small><h1>Programme foot</h1><p>Ligue des champions, LaLiga, Premier League, Ligue 1, Serie A, Bundesliga, Europa, CAF</p></div></div><div style="padding:16px 24px 0"><button class="more" style="margin:0" data-v="stand">🏆 Voir les classements</button></div><div class="ftabs">${lab.map((l,i)=>`<button data-day="${i}" class="${i===d?'on':''}">${l}<small>${esc(dayStart(i).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))}</small></button>`).join('')}</div><div id="fbody" style="padding:0 16px">${footDay(d)}</div><div style="padding:16px 24px"><button class="more" data-cat="⚽ Football">Voir les chaînes foot</button><p class="empty" style="padding:8px 0">Les grands matchs passent surtout sur des chaînes payantes. Le programme vient d’ESPN et se met à jour toutes les 2 minutes.</p></div>`;
+}
+
+
+/* ---------- Classements (source : ESPN) ---------- */
+const STAND={};
+async function loadStand(code){
+  if(STAND[code]&&STAND[code]!=='err')return;
+  STAND[code]='loading';
+  try{
+    const j=await getJSON('https://site.api.espn.com/apis/v2/sports/soccer/'+code+'/standings');
+    const groups=(j.children&&j.children.length?j.children:[j]).map(g=>({name:g.name||'',rows:(((g.standings||{}).entries)||[]).map(e=>{const st={};(e.stats||[]).forEach(s=>st[s.name]=s.displayValue??s.value);const t=e.team||{};return {team:t.displayName||t.name||'',logo:((t.logos||[])[0]||{}).href||'',rank:+st.rank||0,gp:st.gamesPlayed??'',w:st.wins??'',d:st.ties??'',l:st.losses??'',gd:st.pointDifferential??'',pts:st.points??''}}).sort((a,b)=>a.rank-b.rank)})).filter(g=>g.rows.length);
+    STAND[code]=groups.length?groups:'err';
+  }catch(e){STAND[code]='err'}
+  const el=$('sbody');if(el&&view.v==='stand'&&(view.lg||LEAGUES[0][0])===code)el.innerHTML=standHtml(code);
+}
+function standHtml(code){
+  const s=STAND[code];
+  if(!s||s==='loading')return '<p class="empty">Chargement du classement…</p>';
+  if(s==='err')return '<p class="empty">Classement indisponible pour le moment. Vérifie ta connexion, puis reviens sur cette page.</p>';
+  return s.map(g=>`${s.length>1?`<h3 class="fl">${esc(g.name)}</h3>`:''}<div class="scroll"><table class="st"><thead><tr><th>#</th><th class="tm">Équipe</th><th>MJ</th><th>G</th><th>N</th><th>P</th><th>DB</th><th>Pts</th></tr></thead><tbody>${g.rows.map(r=>`<tr><td>${esc(r.rank)}</td><td class="tm"><span>${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(r.team)}</b></span></td><td>${esc(r.gp)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td>${esc(r.gd)}</td><td class="pt">${esc(r.pts)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+}
+function vStand(){
+  const lg=view.lg||LEAGUES[0][0],name=(LEAGUES.find(x=>x[0]===lg)||[,''])[1];
+  setTimeout(()=>loadStand(lg),0);
+  const up=matches.filter(m=>m.code===lg&&m.state!=='post').slice(0,12);
+  return `<div class="phead"><span class="big">🏆</span><div><small>Football</small><h1>Classements</h1><p>${esc(name)}</p></div></div><div class="ftabs">${LEAGUES.map(([c,l])=>`<button data-lg="${c}" class="${c===lg?'on':''}">${esc(l)}</button>`).join('')}</div><div id="sbody" style="padding:0 16px">${standHtml(lg)}</div>${up.length?`<section class="row"><div class="rh"><div><h2>Prochains matchs</h2><small>${esc(name)}</small></div></div><div class="mt">${up.map(mcard).join('')}</div></section>`:''}<p class="empty" style="font-size:13px">MJ : matchs joués · G : gagnés · N : nuls · P : perdus · DB : différence de buts. Données ESPN.</p>`;
 }
 
 /* ---------- Vues ---------- */
@@ -485,7 +523,7 @@ function updLib(){$('libBox').innerHTML=libHtml();$('srcBox').innerHTML=srcHtml(
 function render(){
   ctxs={};ctxN=0;
   const V=view.v;
-  viewEl.innerHTML=V==='lib'?vLib():!all.length?vLoading():V==='search'?vSearch():V==='cat'?vCat():V==='fav'||V==='rec'?vList(V):V==='player'?vPlayer():V==='foot'?vFoot():vHome();
+  viewEl.innerHTML=V==='lib'?vLib():!all.length?vLoading():V==='search'?vSearch():V==='cat'?vCat():V==='fav'||V==='rec'?vList(V):V==='player'?vPlayer():V==='foot'?vFoot():V==='stand'?vStand():vHome();
   viewEl.classList.remove('in');void viewEl.offsetWidth;viewEl.classList.add('in');
   document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='lib'&&b.dataset.v==='lib')));
   $('back').hidden=!hist.length;
@@ -597,6 +635,7 @@ document.addEventListener('click',e=>{
   if(d.fav){e.stopPropagation();toggleFav(all[d.fav]);return}
   if(d.rec){recToggle();return}
   if(d.skip){step(1);return}
+  if(d.lg){view.lg=d.lg;render();return}
   if(d.day!==undefined){view.day=+d.day;render();return}
   if(d.s){const rs=t.closest('.row').querySelector('.rs');rs.scrollBy({left:d.s*rs.clientWidth*.85,behavior:'smooth'});return}
   if(d.cat){go('cat',{cat:d.cat});return}
