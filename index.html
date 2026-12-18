@@ -385,8 +385,10 @@ async function load(url){
     else if(only){const fr=new Set(texts.slice(0,3).join('\n').split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#')));list=list.filter(c=>c.cats.includes(only)&&(fr.has(c.url)||/fran|\bvf\b|french/i.test(c.name)));byUrl=new Map(list.map(c=>[c.url,c]))}
     hiddenBad=list.filter(c=>bad.has(c.url)).length;if(!store.get('showBad',false))list=list.filter(c=>!bad.has(c.url));byUrl=new Map(list.map(c=>[c.url,c]));
     if(!list.length)throw new Error('aucune chaîne trouvée');
+    list.forEach(c=>{if(c.cats.includes('⚽ Sport')){c.cats=[...new Set(c.cats.map(k=>k==='⚽ Sport'?'⚽ Football':k))]}});
     list.forEach((c,i)=>{c.k=i;c.h=hue(c.name);c.s=score(c);c.cats.forEach(k=>(byCat[k]=byCat[k]||[]).push(c))});
     for(const k in byCat)byCat[k].sort((a,b)=>b.s-a.s);
+    if(byCat['⚽ Football'])byCat['⚽ Football'].sort((a,b)=>FOOT.test(b.name)-FOOT.test(a.name)||b.s-a.s);
     cats=Object.keys(byCat).sort((a,b)=>{const i=ORDER.indexOf(a),j=ORDER.indexOf(b);return (i<0?90:i)-(j<0?90:j)||a.localeCompare(b,'fr')});
     all=list;curSrc=url;store.set('pl',url);
     if(view.v==='cat'&&!byCat[view.cat])view={v:'home'};
@@ -513,7 +515,7 @@ function vMatch(){
   const w=WHERE[m.code];
   const big=(n,l)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">${l?`<img src="${esc(l)}" alt="" style="width:72px;height:72px;object-fit:contain" onerror="this.remove()">`:''}<b style="font-size:18px;line-height:1.2">${esc(n)}</b></div>`;
   return `<div class="phead" style="flex-direction:column;align-items:stretch;gap:18px"><small style="color:var(--gold)">${esc(m.lb)}</small><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px">${big(m.home,m.hl)}<div style="text-align:center">${m.state==='pre'?`<div style="font-size:34px;font-weight:800">${esc(fmtTime(m.t))}</div>`:`<div style="font-size:40px;font-weight:800;color:var(--gold)">${esc(m.hs??'')} - ${esc(m.as??'')}</div>`}<div style="font-size:13px;color:#ffffffcc">${m.state==='in'?'<span class="lv">● EN DIRECT '+esc(m.detail)+'</span>':m.state==='post'?'Terminé':esc(new Date(m.t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}</div></div>${big(m.away,m.al)}</div></div>
-  ${(()=>{const r=relatedChannels(m);return r.length?row('▶️ Regarder sur Djobi Tv ('+r.length+' chaînes)',r,'⚽ Sport','Club, compétition et chaînes foot gratuites · appuie pour regarder'):'<p class="empty">Aucune chaîne foot gratuite dans la source actuelle. Choisis « ⚽ Sport et foot (monde) » dans la Bibliothèque.</p>'})()}
+  ${(()=>{const r=relatedChannels(m);return r.length?row('▶️ Regarder sur Djobi Tv ('+r.length+' chaînes)',r,'⚽ Football','Club, compétition et chaînes foot gratuites · appuie pour regarder'):'<p class="empty">Aucune chaîne foot gratuite dans la source actuelle. Choisis « ⚽ Sport et foot (monde) » dans la Bibliothèque.</p>'})()}
   <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;max-width:720px">
     <h2 style="margin:0;font-size:20px">📺 Où regarder en RDC</h2>
     <div class="mc" style="animation:none">${w?`<b style="font-size:17px">${esc(w[0])}</b><span class="md">Chaîne payante, avec un abonnement${w[1]?' (aussi dans l’application '+esc(w[1])+')':''}. Les droits peuvent varier selon le match.</span>${w[1]?'<a class="more" style="margin:4px 0 0;text-align:center;text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:center" href="https://www.canalplus.com/" target="_blank" rel="noopener">Ouvrir myCANAL</a>':''}`:`<b>Diffuseur en RDC non communiqué</b><span class="md">Je n’ai pas d’information fiable sur la chaîne qui diffuse cette compétition en RDC.</span>`}</div>
@@ -582,9 +584,8 @@ function vHome(){
   let s=`<div class="hero" style="--h:${quick[0]?quick[0].h:140}"><h1>${g}</h1><div class="quick">${quick.map((c,i)=>`<div class="qt${isCur(c)}" role="button" tabindex="0" data-ch="${c.k}" data-cx="${qx}" style="--d:${i}">${art(c)}<b>${esc(clean(c.name))}</b><span class="pp">${PLAY}</span></div>`).join('')}</div></div>`;
   s+=footBanner();
   s+=`<section class="row" id="mrow">${matchesHtml()}</section>`;
-  if(byCat['⚽ Football'])s+=row('⚽ Chaînes foot',byCat['⚽ Football'],'⚽ Football','Les chaînes qui passent le plus de foot');
+  if(byCat['⚽ Football'])s+=row('⚽ Foot et sport ('+byCat['⚽ Football'].length+' chaînes)',byCat['⚽ Football'],'⚽ Football','Toutes les chaînes foot et sport réunies, le foot en premier');
   s+=row('Proposé pour toi',sug,'',rc.length?'Choisi selon ce que tu regardes':'Une sélection pour commencer');
-  if(byCat['⚽ Sport'])s+=row('🏟️ Tout le sport',byCat['⚽ Sport'],'⚽ Sport','Chaînes sport en direct');
   if(rc[0]){const c=rc[0];s+=row('Parce que tu as regardé '+esc(clean(c.name)),(byCat[c.cats[0]]||[]).filter(x=>x.url!==c.url),c.cats[0])}
   if(favs.size)s+=row('Tes favoris',fromUrls([...favs]),'');
   for(const k of cats)if(k!=='⚽ Football'&&k!=='⚽ Sport')s+=row(esc(k),byCat[k],k);
@@ -607,7 +608,7 @@ function vList(kind){
   if(!arr.length)return head+`<p class="empty">${fav?'Appuie sur ♥ pendant qu’une chaîne passe pour la retrouver ici.':'Les chaînes que tu regardes apparaîtront ici.'}</p>`;
   return head+`<div class="acts" style="--h:${h}"><button class="gp" data-ch="${arr[0].k}" data-cx="${cx}" aria-label="Lecture">${PLAY}</button></div><div class="tl">${arr.map((c,i)=>`<div class="tr${isCur(c)}" role="button" tabindex="0" data-ch="${c.k}" data-cx="${cx}" style="--d:${Math.min(i,15)}"><span class="n">${i+1}</span>${art(c)}<div class="tt"><b>${esc(clean(c.name))}</b><small>${esc(c.cats.join(' · '))}</small></div><button class="hb${favs.has(c.url)?' on':''}" data-fav="${c.k}" aria-label="Favori">♥</button></div>`).join('')}</div>`;
 }
-function vLib(){return `<div class="phead" style="--h:140"><div><small>Djobi Tv · version 2.1</small><h1>Bibliothèque</h1></div></div><div style="padding:16px">${libHtml()}${srcHtml()}${badHtml()}${freeHtml()}</div>`}
+function vLib(){return `<div class="phead" style="--h:140"><div><small>Djobi Tv · version 2.2</small><h1>Bibliothèque</h1></div></div><div style="padding:16px">${libHtml()}${srcHtml()}${badHtml()}${freeHtml()}</div>`}
 const badHtml=()=>`<div class="src" style="margin-top:18px">Chaînes en panne</div><p style="margin:6px 8px;color:var(--mut);font-size:13px">${store.get('showBad',false)?'Elles sont affichées.':(hiddenBad?hiddenBad+' chaîne'+(hiddenBad>1?'s':'')+' qui ne marchent pas sont masquées.':'Les chaînes qui ne marchent pas sont masquées automatiquement.')}<span id="probeTxt"></span></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 8px"><button class="pill" style="min-height:36px;font-size:13px" data-showbad="${store.get('showBad',false)?'0':'1'}">${store.get('showBad',false)?'Les masquer':'Les afficher quand même'}</button><button class="pill" style="min-height:36px;font-size:13px" data-resetbad="1">Tout revérifier</button></div>`;
 function vPlayer(){
   if(!playing)return `<div class="loading"><h1>Rien en lecture</h1><p>Choisis une chaîne dans l’accueil ou dans les catégories.</p></div>`;
