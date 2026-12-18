@@ -489,6 +489,14 @@ function vStand(){
 
 
 /* ---------- Fiche match ---------- */
+function relatedChannels(m){
+  const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const words=[m.home,m.away].map(n=>norm(n).replace(/\b(fc|cf|ac|as|sc|ssc|club|de|du|la|le)\b/g,'').trim()).filter(w=>w.length>2);
+  const comp={'fra.1':['ligue 1','l\'equipe','lequipe'],'esp.1':['laliga','la liga'],'eng.1':['premier league'],'ita.1':['serie a'],'ger.1':['bundesliga'],'uefa.champions':['uefa','champions'],'uefa.europa':['uefa','europa'],'caf.champions':['caf','afrique','africa']}[m.code]||[];
+  const sc=c=>{const n=norm(c.name);let s=0;words.forEach(w=>{if(n.includes(w))s+=10});comp.forEach(k=>{if(n.includes(k))s+=5});if(c.cats.includes('⚽ Football'))s+=2;if(c.cats.some(k=>k.includes('Sport')))s+=1;return s};
+  return all.map(c=>[sc(c),c]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||b[1].s-a[1].s).slice(0,20).map(x=>x[1]);
+}
+
 const WHERE={'eng.1':['Canal+ Sport','myCANAL'],'esp.1':['Canal+ Sport','myCANAL'],'fra.1':['Canal+ Sport','myCANAL'],'uefa.champions':['Canal+ Sport ou New World TV','myCANAL'],'uefa.europa':['New World TV','']};
 function vMatch(){
   const m=matches.find(x=>x.id===view.m);
@@ -502,7 +510,7 @@ function vMatch(){
     <button class="more" style="margin:0" data-cat="⚽ Football">Voir les chaînes foot gratuites de Djobi Tv</button>
     <div><h3 class="fl" style="margin:6px 0">Foot officiel gratuit</h3>${footLinks()}</div>
     <button class="more" style="margin:0" data-lg="${esc(m.code)}" data-v="stand">🏆 Classement ${esc(m.lb)}</button>
-  </div>`;
+  </div>${(()=>{const r=relatedChannels(m);return r.length?row('📺 Chaînes de Djobi Tv pour ce match',r,'','Club, compétition et chaînes foot gratuites · appuie pour regarder'):'<p class="empty">Aucune chaîne foot gratuite dans la source actuelle. Choisis « ⚽ Sport et foot (monde) » dans la Bibliothèque.</p>'})()}`;
 }
 /* ---------- Vérification automatique des chaînes (appli Android) ---------- */
 async function testStream(u){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)return false;const ct=r.headers.get('content-type')||'';const rd=r.body.getReader();const {value}=await rd.read();ctl.abort();const txt=new TextDecoder().decode(value||new Uint8Array()).slice(0,300);return txt.includes('#EXTM')||/video|mpegurl|octet|mp2t/i.test(ct)}catch(e){return false}finally{clearTimeout(to)}}
