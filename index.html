@@ -374,7 +374,8 @@ async function load(url){
   all=[];byUrl=new Map();byCat={};cats=[];render();
   try{
     let n=0;
-    const texts=await Promise.all(url.split('|').map(async u=>{try{
+    const parts0=url.split('|');if(url===PLS[0][1]&&typeof mylists!=='undefined')mylists.forEach(l=>{if(!parts0.includes(l.url))parts0.push(l.url)});
+    const texts=await Promise.all(parts0.map(async u=>{try{
       const r=await fetch(u);if(!r.ok)return '';
       const rd=r.body.getReader(),parts=[];
       for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;const t=$('pgt');if(t)t.textContent=(n/1048576).toFixed(1)+' Mo reçus'}
