@@ -37,6 +37,23 @@ svg{width:22px;height:22px;fill:currentColor;flex:none}
 .mv i{font-style:normal;color:var(--acc);font-weight:800}
 .md{color:var(--mut);font-size:13px}
 .mc button{background:var(--acc);border:0;border-radius:999px;min-height:36px;font-weight:700;font-size:13px}
+.mc .sc{color:var(--gold)}
+.lv{color:var(--acc);font-weight:800;font-size:13px}
+.ftabs{display:flex;gap:8px;padding:16px 24px;flex-wrap:wrap}
+.ftabs button{background:#1b1b1b;border:1px solid #333;border-radius:999px;padding:8px 18px;font-weight:700;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.ftabs button small{color:var(--mut);font-weight:600;font-size:12px}
+.ftabs button.on{background:var(--acc);border-color:var(--acc)}
+.ftabs button.on small{color:#fff}
+.fl{font-size:15px;color:var(--gold);margin:18px 8px 6px}
+.fg{background:#161616;border-radius:10px;overflow:hidden}
+.fr{display:grid;grid-template-columns:56px minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-top:1px solid #222}
+.fr:first-child{border-top:0}
+.fr .ft{color:var(--mut);font-size:13px}
+.fh{text-align:right;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-weight:600}
+.fa{display:flex;align-items:center;gap:8px;font-weight:600}
+.fr img{width:22px;height:22px;object-fit:contain}
+.fr i{font-style:normal;color:var(--acc);font-weight:800;font-size:13px}
+.fr i.sc{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -74,6 +91,7 @@ main{grid-row:1;background:var(--bg);border-radius:8px;overflow:auto;position:re
     <nav class="nav">
       <button data-v="home"><svg viewBox="0 0 24 24"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg>Accueil</button>
       <button data-v="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Rechercher</button>
+      <button data-v="foot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z" fill="currentColor"/></svg>Programme foot</button>
     </nav>
   </div>
   <div class="lib">
@@ -141,6 +159,7 @@ main{grid-row:1;background:var(--bg);border-radius:8px;overflow:auto;position:re
 <nav class="mnav">
   <button data-v="home"><svg viewBox="0 0 24 24"><path d="M12 3 3 10v11h6v-6h6v6h6V10z"/></svg>Accueil</button>
   <button data-v="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Rechercher</button>
+  <button data-v="foot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z" fill="currentColor"/></svg>Foot</button>
   <button data-v="lib"><svg viewBox="0 0 24 24"><path d="M4 3h2.5v18H4zm5 0h2.5v18H9zm5.3.6 2.3-.8 6 17.3-2.3.8z"/></svg>Bibliothèque</button>
 </nav>
 </div>
@@ -265,9 +284,9 @@ video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
 {
 const B='https://iptv-org.github.io/iptv/';
 const FT='https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/';
-const PLS=[['RDC + chaînes en français + sport',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'countries/be.m3u',B+'countries/ci.m3u',B+'countries/cm.m3u',B+'countries/sn.m3u',FT+'playlist_france.m3u8',FT+'playlist_belgium.m3u8',FT+'playlist_switzerland.m3u8',FT+'playlist_canada.m3u8',B+'categories/sports.m3u'].join('|')],['🇨🇩 Toutes les chaînes congolaises',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'categories/religious.m3u',B+'categories/music.m3u'].join('|'),'Congo'],['⚽ Sport et foot (monde)',B+'categories/sports.m3u'],['🎬 Films en VF',[B+'languages/fra.m3u',B+'countries/fr.m3u',FT+'playlist_france.m3u8',B+'categories/movies.m3u'].join('|'),'🎬 Films'],['🎬 Films (monde)',B+'categories/movies.m3u'],['France (toutes sources)',B+'countries/fr.m3u|'+FT+'playlist_france.m3u8'],['En français',B+'languages/fra.m3u'],['Monde entier (toutes)',B+'index.m3u'],['Belgique',B+'countries/be.m3u'],['Côte d’Ivoire',B+'countries/ci.m3u'],['Cameroun',B+'countries/cm.m3u'],['Autre lien…','custom']];
+const PLS=[['RDC + chaînes en français + sport',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'countries/be.m3u',B+'countries/ci.m3u',B+'countries/cm.m3u',B+'countries/sn.m3u',FT+'playlist_france.m3u8',FT+'playlist_belgium.m3u8',FT+'playlist_switzerland.m3u8',FT+'playlist_canada.m3u8',B+'categories/sports.m3u'].join('|')],['🇨🇩 Toutes les chaînes congolaises',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'categories/religious.m3u',B+'categories/music.m3u'].join('|'),'Congo'],['⚽ Sport et foot (monde)',B+'categories/sports.m3u'],['🇮🇳 Chaînes indiennes (Bollywood)',B+'countries/in.m3u'],['🎬 Films en VF',[B+'languages/fra.m3u',B+'countries/fr.m3u',FT+'playlist_france.m3u8',B+'categories/movies.m3u'].join('|'),'🎬 Films'],['🎬 Films (monde)',B+'categories/movies.m3u'],['France (toutes sources)',B+'countries/fr.m3u|'+FT+'playlist_france.m3u8'],['En français',B+'languages/fra.m3u'],['Monde entier (toutes)',B+'index.m3u'],['Belgique',B+'countries/be.m3u'],['Côte d’Ivoire',B+'countries/ci.m3u'],['Cameroun',B+'countries/cm.m3u'],['Autre lien…','custom']];
 const CAT=[
- ['rdc','🇨🇩 RD Congo'],['congo','🇨🇬 Congo-Brazzaville'],['football','⚽ Football'],['movies','🎬 Films'],['animation','🧸 Dessins animés'],['kids','👶 Enfants'],['sports','⚽ Sport'],
+ ['rdc','🇨🇩 RD Congo'],['congo','🇨🇬 Congo-Brazzaville'],['football','⚽ Football'],['inde','🇮🇳 Inde'],['movies','🎬 Films'],['animation','🧸 Dessins animés'],['kids','👶 Enfants'],['sports','⚽ Sport'],
  ['series','📺 Séries'],['news','📰 Info'],['music','🎵 Musique'],['religious','🙏 Religion'],
  ['entertainment','🎉 Divertissement'],['comedy','😂 Comédie'],['documentary','🌍 Documentaires'],
  ['family','🏠 Famille'],['general','📡 Généraliste'],['culture','🎭 Culture'],['education','🎓 Éducation'],
@@ -326,7 +345,7 @@ async function load(url){
       return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
     }catch(e){return ''}}));
     const parts=url.split('|');let list=[];
-    texts.forEach((t,i)=>{const got=parse(t),tag=/countries\/cd\.|languages\/(lin|kon|mkw)\./.test(parts[i])?'🇨🇩 RD Congo':/countries\/cg\./.test(parts[i])?'🇨🇬 Congo-Brazzaville':'';if(tag)got.forEach(c=>{if(!c.cats.includes(tag))c.cats.unshift(tag)});list.push(...got)});
+    texts.forEach((t,i)=>{const got=parse(t),tag=/countries\/cd\.|languages\/(lin|kon|mkw)\./.test(parts[i])?'🇨🇩 RD Congo':/countries\/cg\./.test(parts[i])?'🇨🇬 Congo-Brazzaville':/countries\/in\./.test(parts[i])?'🇮🇳 Inde':'';if(tag)got.forEach(c=>{if(!c.cats.includes(tag))c.cats.unshift(tag)});list.push(...got)});
     const only=(PLS.find(p=>p[1]===url)||[])[2];
     if(only&&only!=='🎬 Films'){list=list.filter(c=>c.cats.some(k=>k.includes(only)));byUrl=new Map(list.map(c=>[c.url,c]))}
     else if(only){const fr=new Set(texts.slice(0,3).join('\n').split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#')));list=list.filter(c=>c.cats.includes(only)&&(fr.has(c.url)||/fran|\bvf\b|french/i.test(c.name)));byUrl=new Map(list.map(c=>[c.url,c]))}
@@ -374,22 +393,44 @@ function suggest(n){
 }
 
 
-/* ---------- Matchs à venir ---------- */
-const LEAGUES=[[4480,'Ligue des champions'],[4335,'LaLiga'],[4328,'Premier League'],[4334,'Ligue 1'],[4332,'Serie A']];
+
+/* ---------- Programme foot (source : ESPN, gratuite) ---------- */
+const LEAGUES=[['uefa.champions','Ligue des champions'],['esp.1','LaLiga'],['eng.1','Premier League'],['fra.1','Ligue 1'],['ita.1','Serie A'],['ger.1','Bundesliga'],['uefa.europa','Ligue Europa'],['caf.champions','Ligue des champions CAF']];
 let matches=[];
+const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+const dayStart=o=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+o);return d};
 async function loadMatches(){
+  const range=ymd(dayStart(0))+'-'+ymd(dayStart(2));
   try{
-    const res=await Promise.all(LEAGUES.map(async([id,lb])=>{try{const r=await fetch('https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id='+id);const j=await r.json();return (j.events||[]).map(e=>({...e,lb}))}catch(e){return []}}));
-    const now=Date.now();
-    matches=res.flat().map(e=>{let ts=e.strTimestamp||((e.dateEvent||'')+'T'+(e.strTime||'00:00:00'));if(!/Z|[+-]\d\d:?\d\d$/.test(ts))ts+='Z';return {...e,t:new Date(ts).getTime()}}).filter(e=>e.t&&e.t>now-3*3600e3&&e.strHomeTeam&&e.strAwayTeam).sort((a,b)=>a.t-b.t).slice(0,20);
+    const res=await Promise.all(LEAGUES.map(async([code,lb])=>{try{
+      const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboard?dates='+range);const j=await r.json();
+      return (j.events||[]).map(e=>{const c=(e.competitions||[])[0]||{},cs=c.competitors||[],h=cs.find(x=>x.homeAway==='home')||cs[0]||{},a=cs.find(x=>x.homeAway==='away')||cs[1]||{},st=(e.status||{}).type||{};
+        return {t:new Date(e.date).getTime(),lb,home:(h.team||{}).displayName||'',away:(a.team||{}).displayName||'',hl:(h.team||{}).logo||'',al:(a.team||{}).logo||'',hs:h.score,as:a.score,state:st.state||'pre',detail:st.shortDetail||''}});
+    }catch(e){return []}}));
+    matches=res.flat().filter(m=>m.t&&m.home&&m.away).sort((x,y)=>x.t-y.t);
   }catch(e){matches=[]}
   const el=$('mrow');if(el)el.innerHTML=matchesHtml();
+  const fb=$('fbody');if(fb)fb.innerHTML=footDay(view.day|0);
 }
-const fmtDate=t=>{const d=new Date(t);return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+const fmtTime=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const fmtDate=t=>{const d=new Date(t);return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})+' · '+fmtTime(t)};
 const team=(n,b)=>`<div>${b?`<img src="${esc(b)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(n)}</b></div>`;
+const mid=m=>m.state==='pre'?'<i>VS</i>':`<i class="sc">${esc(m.hs??'')} - ${esc(m.as??'')}</i>`;
+const mstat=m=>m.state==='in'?`<span class="lv">● EN DIRECT ${esc(m.detail)}</span>`:m.state==='post'?'<span class="md">Terminé</span>':`<span class="md">${esc(fmtDate(m.t))}</span>`;
+const mcard=(m,i)=>`<div class="mc" style="animation-delay:${Math.min(i,8)*40}ms"><small>${esc(m.lb)}</small><div class="mv">${team(m.home,m.hl)}${mid(m)}${team(m.away,m.al)}</div>${mstat(m)}<button data-cat="⚽ Football">Voir les chaînes foot</button></div>`;
 function matchesHtml(){
-  if(!matches.length)return '';
-  return `<div class="rh"><div><h2>⚽ Matchs à venir</h2><small>Ligue des champions, LaLiga, Premier League, Ligue 1, Serie A · heure de ton téléphone</small></div></div><div class="mt">${matches.map((m,i)=>`<div class="mc" style="animation-delay:${Math.min(i,8)*40}ms"><small>${esc(m.lb)}</small><div class="mv">${team(m.strHomeTeam,m.strHomeTeamBadge)}<i>VS</i>${team(m.strAwayTeam,m.strAwayTeamBadge)}</div><div class="md">${esc(fmtDate(m.t))}</div><button data-cat="⚽ Football">Voir les chaînes foot</button></div>`).join('')}</div>`;
+  const up=matches.filter(m=>m.state!=='post').slice(0,20);
+  if(!up.length)return '';
+  return `<div class="rh"><div><h2>⚽ Matchs à venir</h2><small>Aujourd’hui, demain et après-demain · heure de ton téléphone</small></div><div class="rb"><button class="lnk" data-v="foot">Programme complet</button></div></div><div class="mt">${up.map(mcard).join('')}</div>`;
+}
+function footDay(o){
+  const a=dayStart(o).getTime(),b=dayStart(o+1).getTime(),list=matches.filter(m=>m.t>=a&&m.t<b);
+  if(!list.length)return `<p class="empty">${matches.length?'Pas de grand match ce jour-là dans ces championnats.':'Programme en cours de chargement… Vérifie ta connexion si rien n’apparaît.'}</p>`;
+  return LEAGUES.map(([,lb])=>{const g=list.filter(m=>m.lb===lb);if(!g.length)return '';return `<h3 class="fl">${esc(lb)}</h3><div class="fg">${g.map((m,i)=>`<div class="fr"><span class="ft">${m.state==='in'?'<b class="lv">LIVE</b>':esc(fmtTime(m.t))}</span><span class="fh">${esc(m.home)}${m.hl?`<img src="${esc(m.hl)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>${mid(m)}<span class="fa">${m.al?`<img src="${esc(m.al)}" alt="" loading="lazy" onerror="this.remove()">`:''}${esc(m.away)}</span></div>`).join('')}</div>`}).join('');
+}
+function vFoot(){
+  const d=view.day|0,lab=['Aujourd’hui','Demain','Après-demain'];
+  return `<div class="phead"><span class="big">⚽</span><div><small>Football</small><h1>Programme foot</h1><p>Ligue des champions, LaLiga, Premier League, Ligue 1, Serie A, Bundesliga, Europa, CAF</p></div></div><div class="ftabs">${lab.map((l,i)=>`<button data-day="${i}" class="${i===d?'on':''}">${l}<small>${esc(dayStart(i).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))}</small></button>`).join('')}</div><div id="fbody" style="padding:0 16px">${footDay(d)}</div><div style="padding:16px 24px"><button class="more" data-cat="⚽ Football">Voir les chaînes foot</button><p class="empty" style="padding:8px 0">Les grands matchs passent surtout sur des chaînes payantes. Le programme vient d’ESPN et se met à jour toutes les 2 minutes.</p></div>`;
 }
 
 /* ---------- Vues ---------- */
@@ -444,7 +485,7 @@ function updLib(){$('libBox').innerHTML=libHtml();$('srcBox').innerHTML=srcHtml(
 function render(){
   ctxs={};ctxN=0;
   const V=view.v;
-  viewEl.innerHTML=V==='lib'?vLib():!all.length?vLoading():V==='search'?vSearch():V==='cat'?vCat():V==='fav'||V==='rec'?vList(V):V==='player'?vPlayer():vHome();
+  viewEl.innerHTML=V==='lib'?vLib():!all.length?vLoading():V==='search'?vSearch():V==='cat'?vCat():V==='fav'||V==='rec'?vList(V):V==='player'?vPlayer():V==='foot'?vFoot():vHome();
   viewEl.classList.remove('in');void viewEl.offsetWidth;viewEl.classList.add('in');
   document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='lib'&&b.dataset.v==='lib')));
   $('back').hidden=!hist.length;
@@ -556,6 +597,7 @@ document.addEventListener('click',e=>{
   if(d.fav){e.stopPropagation();toggleFav(all[d.fav]);return}
   if(d.rec){recToggle();return}
   if(d.skip){step(1);return}
+  if(d.day!==undefined){view.day=+d.day;render();return}
   if(d.s){const rs=t.closest('.row').querySelector('.rs');rs.scrollBy({left:d.s*rs.clientWidth*.85,behavior:'smooth'});return}
   if(d.cat){go('cat',{cat:d.cat});return}
   if(d.more){const g=viewEl.querySelector(`[data-g="${d.more}"]`),arr=ctxs[d.more]||[],n=g.children.length;g.insertAdjacentHTML('beforeend',arr.slice(n,n+60).map((c,i)=>card(c,d.more,i%12)).join(''));if(n+60>=arr.length)t.remove();return}
@@ -591,7 +633,7 @@ $('vol').oninput=e=>{v.volume=+e.target.value;v.muted=false};
 $('bvol').onclick=()=>{v.muted=!v.muted;$('bvol').classList.toggle('on',v.muted);$('vol').value=v.muted?0:v.volume};
 $('bfs').onclick=()=>{if(!playing)return;const r=document.fullscreenElement?document.exitFullscreen():screen.requestFullscreen?screen.requestFullscreen():v.webkitEnterFullscreen?.();r?.catch?.(()=>{})};
 
-updLib();render();load(curSrc);loadMatches();
+updLib();render();load(curSrc);loadMatches();setInterval(loadMatches,120000);
 }
 </script>
 <script>try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}</script>
