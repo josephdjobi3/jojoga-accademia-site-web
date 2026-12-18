@@ -314,7 +314,7 @@ video{width:100%;height:100%;display:block;object-fit:contain;background:#000}
 {
 const B='https://iptv-org.github.io/iptv/';
 const FT='https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/';
-const PLS=[['RDC + chaînes en français + sport',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'countries/be.m3u',B+'countries/ci.m3u',B+'countries/cm.m3u',B+'countries/sn.m3u',FT+'playlist_france.m3u8',FT+'playlist_belgium.m3u8',FT+'playlist_switzerland.m3u8',FT+'playlist_canada.m3u8',B+'categories/sports.m3u'].join('|')],['🇨🇩 Toutes les chaînes congolaises',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'categories/religious.m3u',B+'categories/music.m3u'].join('|'),'Congo'],['⚽ Sport et foot (monde)',B+'categories/sports.m3u'],['🇮🇳 Chaînes indiennes (Bollywood)',B+'countries/in.m3u'],['🌍 Free-TV monde (Pluto TV, Samsung TV Plus…)','https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'],['🎬 Films en VF',[B+'languages/fra.m3u',B+'countries/fr.m3u',FT+'playlist_france.m3u8',B+'categories/movies.m3u'].join('|'),'🎬 Films'],['🎬 Films (monde)',B+'categories/movies.m3u'],['France (toutes sources)',B+'countries/fr.m3u|'+FT+'playlist_france.m3u8'],['En français',B+'languages/fra.m3u'],['Monde entier (toutes)',B+'index.m3u'],['Belgique',B+'countries/be.m3u'],['Côte d’Ivoire',B+'countries/ci.m3u'],['Cameroun',B+'countries/cm.m3u'],['Autre lien…','custom']];
+const PLS=[['RDC + chaînes en français + sport',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'countries/be.m3u',B+'countries/ci.m3u',B+'countries/cm.m3u',B+'countries/sn.m3u',FT+'playlist_france.m3u8',FT+'playlist_belgium.m3u8',FT+'playlist_switzerland.m3u8',FT+'playlist_canada.m3u8',B+'categories/sports.m3u'].join('|')],['🇨🇩 Toutes les chaînes congolaises',[B+'countries/cd.m3u',B+'countries/cg.m3u',B+'languages/lin.m3u',B+'languages/kon.m3u',B+'languages/mkw.m3u',B+'languages/fra.m3u',B+'countries/fr.m3u',B+'categories/religious.m3u',B+'categories/music.m3u'].join('|'),'Congo'],['⚽ Sport et foot (monde)',B+'categories/sports.m3u'],['🇮🇳 Chaînes indiennes (Bollywood)',B+'countries/in.m3u'],['🌍 Free-TV monde (Pluto TV, Samsung TV Plus…)','https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8'],['🎬 Films en VF',[B+'languages/fra.m3u',B+'countries/fr.m3u',FT+'playlist_france.m3u8',B+'categories/movies.m3u'].join('|'),'🎬 Films'],['🧸 Dessins animés en VF',[B+'languages/fra.m3u',B+'countries/fr.m3u',FT+'playlist_france.m3u8',B+'categories/animation.m3u',B+'categories/kids.m3u',B+'categories/family.m3u'].join('|'),'🧸 Dessins animés'],['🎬 Films (monde)',B+'categories/movies.m3u'],['🧸 Dessins animés (monde)',[B+'categories/animation.m3u',B+'categories/kids.m3u'].join('|')],['France (toutes sources)',B+'countries/fr.m3u|'+FT+'playlist_france.m3u8'],['En français',B+'languages/fra.m3u'],['Monde entier (toutes)',B+'index.m3u'],['Belgique',B+'countries/be.m3u'],['Côte d’Ivoire',B+'countries/ci.m3u'],['Cameroun',B+'countries/cm.m3u'],['Autre lien…','custom']];
 PLS.unshift(['🌍 Tout réuni (toutes les listes)',[...new Set([B+'index.m3u',...PLS.flatMap(p=>p[1].split('|'))])].join('|')]);
 const CAT=[
  ['rdc','🇨🇩 RD Congo'],['congo','🇨🇬 Congo-Brazzaville'],['football','⚽ Football'],['inde','🇮🇳 Inde'],['movies','🎬 Films'],['animation','🧸 Dessins animés'],['kids','👶 Enfants'],['sports','⚽ Sport'],
@@ -382,10 +382,15 @@ async function load(url){
       return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
     }catch(e){return ''}}));
     const parts=url.split('|');let list=[];
-    texts.forEach((t,i)=>{const got=parse(t),tag=/countries\/cd\.|languages\/(lin|kon|mkw)\./.test(parts[i])?'🇨🇩 RD Congo':/countries\/cg\./.test(parts[i])?'🇨🇬 Congo-Brazzaville':/countries\/in\./.test(parts[i])?'🇮🇳 Inde':'';if(tag)got.forEach(c=>{if(!c.cats.includes(tag))c.cats.unshift(tag)});list.push(...got)});
+    const FRS=/languages\/fra\.|countries\/fr\.|playlist_france/,frU=new Set();texts.forEach((t,i)=>{if(FRS.test(parts0[i]||''))t.split(/\r?\n/).forEach(x=>{x=x.trim();if(x&&!x.startsWith('#'))frU.add(x)})});
+    texts.forEach((t,i)=>{const got=parse(t),pi=parts0[i]||'',tag=/countries\/cd\.|languages\/(lin|kon|mkw)\./.test(pi)?'🇨🇩 RD Congo':/countries\/cg\./.test(pi)?'🇨🇬 Congo-Brazzaville':/countries\/in\./.test(pi)?'🇮🇳 Inde':'';if(tag)got.forEach(c=>{if(!c.cats.includes(tag))c.cats.unshift(tag)});list.push(...got)});
+    list.forEach(c=>{c.fr=frU.has(c.url)||/\bvf\b|french|fran[cç]ais|\(fr\)/i.test(c.name)});
     const only=(PLS.find(p=>p[1]===url)||[])[2];
-    if(only&&only!=='🎬 Films'){list=list.filter(c=>c.cats.some(k=>k.includes(only)));byUrl=new Map(list.map(c=>[c.url,c]))}
-    else if(only){const fr=new Set(texts.slice(0,3).join('\n').split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#')));list=list.filter(c=>c.cats.includes(only)&&(fr.has(c.url)||/fran|\bvf\b|french/i.test(c.name)));byUrl=new Map(list.map(c=>[c.url,c]))}
+    const KID=['🧸 Dessins animés','👶 Enfants'];
+    if(only==='🎬 Films')list=list.filter(c=>c.cats.includes(only)&&c.fr);
+    else if(only==='🧸 Dessins animés')list=list.filter(c=>c.cats.some(k=>KID.includes(k))&&c.fr);
+    else if(only)list=list.filter(c=>c.cats.some(k=>k.includes(only)));
+    if(only)byUrl=new Map(list.map(c=>[c.url,c]));
     hiddenBad=list.filter(c=>bad.has(c.url)).length;if(!store.get('showBad',false))list=list.filter(c=>!bad.has(c.url));byUrl=new Map(list.map(c=>[c.url,c]));
     if(!list.length)throw new Error('aucune chaîne trouvée');
     list.forEach(c=>{if(c.cats.includes('⚽ Sport')){c.cats=[...new Set(c.cats.map(k=>k==='⚽ Sport'?'⚽ Football':k))]}});
@@ -588,6 +593,9 @@ function vHome(){
   s+=footBanner();
   s+=`<section class="row" id="mrow">${matchesHtml()}</section>`;
   if(byCat['⚽ Football'])s+=row('⚽ Foot et sport ('+byCat['⚽ Football'].length+' chaînes)',byCat['⚽ Football'],'⚽ Football','Toutes les chaînes foot et sport réunies, le foot en premier');
+  {const fF=(byCat['🎬 Films']||[]).filter(c=>c.fr),fK=[...new Set([...(byCat['🧸 Dessins animés']||[]),...(byCat['👶 Enfants']||[])])].filter(c=>c.fr);
+   if(fK.length)s+=row('🧸 Dessins animés en français ('+fK.length+')',fK,byCat['🧸 Dessins animés']?'🧸 Dessins animés':'👶 Enfants','Pour les enfants, en VF');
+   if(fF.length)s+=row('🎬 Films en français ('+fF.length+')',fF,'🎬 Films','Chaînes de films en VF');}
   s+=row('Proposé pour toi',sug,'',rc.length?'Choisi selon ce que tu regardes':'Une sélection pour commencer');
   if(rc[0]){const c=rc[0];s+=row('Parce que tu as regardé '+esc(clean(c.name)),(byCat[c.cats[0]]||[]).filter(x=>x.url!==c.url),c.cats[0])}
   if(favs.size)s+=row('Tes favoris',fromUrls([...favs]),'');
@@ -611,7 +619,7 @@ function vList(kind){
   if(!arr.length)return head+`<p class="empty">${fav?'Appuie sur ♥ pendant qu’une chaîne passe pour la retrouver ici.':'Les chaînes que tu regardes apparaîtront ici.'}</p>`;
   return head+`<div class="acts" style="--h:${h}"><button class="gp" data-ch="${arr[0].k}" data-cx="${cx}" aria-label="Lecture">${PLAY}</button></div><div class="tl">${arr.map((c,i)=>`<div class="tr${isCur(c)}" role="button" tabindex="0" data-ch="${c.k}" data-cx="${cx}" style="--d:${Math.min(i,15)}"><span class="n">${i+1}</span>${art(c)}<div class="tt"><b>${esc(clean(c.name))}</b><small>${esc(c.cats.join(' · '))}</small></div><button class="hb${favs.has(c.url)?' on':''}" data-fav="${c.k}" aria-label="Favori">♥</button></div>`).join('')}</div>`;
 }
-function vLib(){return `<div class="phead" style="--h:140"><div><small>Djobi Tv · version 2.3</small><h1>Bibliothèque</h1></div></div><div style="padding:16px">${libHtml()}${srcHtml()}${badHtml()}${freeHtml()}</div>`}
+function vLib(){return `<div class="phead" style="--h:140"><div><small>Djobi Tv · version 2.4</small><h1>Bibliothèque</h1></div></div><div style="padding:16px">${libHtml()}${srcHtml()}${badHtml()}${freeHtml()}</div>`}
 const badHtml=()=>`<div class="src" style="margin-top:18px">Chaînes en panne</div><p style="margin:6px 8px;color:var(--mut);font-size:13px">${store.get('showBad',false)?'Elles sont affichées.':(hiddenBad?hiddenBad+' chaîne'+(hiddenBad>1?'s':'')+' qui ne marchent pas sont masquées.':'Les chaînes qui ne marchent pas sont masquées automatiquement.')}<span id="probeTxt"></span></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 8px"><button class="pill" style="min-height:36px;font-size:13px" data-showbad="${store.get('showBad',false)?'0':'1'}">${store.get('showBad',false)?'Les masquer':'Les afficher quand même'}</button><button class="pill" style="min-height:36px;font-size:13px" data-resetbad="1">Tout revérifier</button></div>`;
 function vPlayer(){
   if(!playing)return `<div class="loading"><h1>Rien en lecture</h1><p>Choisis une chaîne dans l’accueil ou dans les catégories.</p></div>`;
