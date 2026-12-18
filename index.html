@@ -64,6 +64,16 @@ svg{width:22px;height:22px;fill:currentColor;flex:none}
 .st img{width:20px;height:20px;object-fit:contain}
 .st .pt{font-weight:800;color:#fff}
 .st tbody tr:nth-child(-n+4) td:first-child{color:var(--gold);font-weight:800}
+.alf{display:flex;flex-direction:column;gap:14px;padding:20px 24px;max-width:560px}
+.alf label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.alf input:not([type=radio]){height:48px;border-radius:8px;border:1px solid #333;background:#1b1b1b;color:#fff;padding:0 14px;font-size:16px}
+.alf input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.alf fieldset{border:0;padding:0;margin:0;display:flex;gap:18px;flex-wrap:wrap}
+.alf legend{font-weight:600;font-size:14px;margin-bottom:6px}
+.alf .rd{flex-direction:row;align-items:center;gap:8px;font-weight:600;min-height:44px}
+.alf .rd input{accent-color:var(--acc);width:20px;height:20px}
+#al_xt:not([hidden]),#al_m3u:not([hidden]){display:flex;flex-direction:column;gap:14px}
+.savebtn{height:50px;border-radius:999px;border:0;background:var(--acc);font-weight:800;font-size:16px}
 </style>
 </head>
 <body>
@@ -506,6 +516,36 @@ async function probeAll(){
   if(dead&&!store.get('showBad',false)){toast(dead+' chaîne'+(dead>1?'s':'')+' en panne retirée'+(dead>1?'s':''));if(view.v!=='player'){const keep=view;load(curSrc).then(()=>{})}}
 }
 
+
+/* ---------- Mes listes (M3U ou Xtream de l'utilisateur) ---------- */
+let mylists=store.get('mylists',[]);
+const allPLS=()=>[...PLS.slice(0,-1),...mylists.map(l=>['⭐ '+l.name,l.url]),...(mylists.length>1?[['⭐ Toutes mes listes',mylists.map(l=>l.url).join('|')]]:[]),['➕ Ajouter ma liste (M3U ou Xtream)…','addlist'],PLS[PLS.length-1]];
+function vAddList(){
+  return `<div class="phead"><span class="big">➕</span><div><small>Mes listes</small><h1>Ajouter une liste</h1><p>Un lien M3U ou un compte Xtream que tu as déjà</p></div></div>
+  <form id="alf" class="alf">
+    <label>Nom de la liste<input id="al_name" placeholder="Ma liste" maxlength="40"></label>
+    <fieldset><legend>Type</legend><label class="rd"><input type="radio" name="al_t" value="m3u" checked> Lien M3U</label><label class="rd"><input type="radio" name="al_t" value="xt"> Compte Xtream</label></fieldset>
+    <div id="al_m3u"><label>Lien M3U<input id="al_url" type="url" inputmode="url" placeholder="https://…/liste.m3u"></label></div>
+    <div id="al_xt" hidden><label>Adresse du serveur<input id="al_srv" type="url" inputmode="url" placeholder="http://exemple.com:8080"></label><label>Nom d’utilisateur<input id="al_user" autocomplete="off" autocapitalize="off"></label><label>Mot de passe<input id="al_pass" type="password" autocomplete="off"></label></div>
+    <p class="md">Tes identifiants restent sur ton appareil. Djobi Tv ne fournit que le lecteur : ce que tu vois dépend de ta liste.</p>
+    <p id="al_err" class="lv" hidden></p>
+    <button type="submit" class="savebtn">Enregistrer et ouvrir</button>
+  </form>
+  ${mylists.length?`<h2 class="h2">Mes listes</h2><div style="padding:0 24px 24px">${mylists.map((l,i)=>`<div class="li" style="justify-content:space-between;cursor:default"><span><b>${esc(l.name)}</b><small>${l.xt?'Compte Xtream':'Lien M3U'}</small></span><button class="pill" data-dellist="${i}">Supprimer</button></div>`).join('')}</div>`:''}`;
+}
+document.addEventListener('change',e=>{if(e.target.name==='al_t'){const xt=e.target.value==='xt';$('al_xt').hidden=!xt;$('al_m3u').hidden=xt}});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='alf')return;e.preventDefault();
+  const xt=document.querySelector('input[name=al_t]:checked').value==='xt',err=t=>{const x=$('al_err');x.textContent=t;x.hidden=false};
+  let url,name=$('al_name').value.trim();
+  if(xt){const srv=$('al_srv').value.trim().replace(/\/+$/,''),u=$('al_user').value.trim(),p=$('al_pass').value;
+    if(!/^https?:\/\//i.test(srv))return err('L’adresse du serveur doit commencer par http:// ou https://');
+    if(!u||!p)return err('Entre ton nom d’utilisateur et ton mot de passe.');
+    url=srv+'/get.php?username='+encodeURIComponent(u)+'&password='+encodeURIComponent(p)+'&type=m3u_plus&output=m3u8';name=name||'Xtream '+u;}
+  else{url=$('al_url').value.trim();if(!/^https?:\/\//i.test(url))return err('Le lien doit commencer par http:// ou https://');name=name||'Ma liste';}
+  mylists.push({name,url,xt});store.set('mylists',mylists);customMode=false;toast('Liste « '+name+' » ajoutée');go('home');load(url);
+});
+
 /* ---------- Vues ---------- */
 function vLoading(){
   const sk=`<section class="row"><div class="skel" style="width:200px;height:24px;margin-bottom:14px"></div><div class="rs" style="margin:0">${'<div style="padding:0 12px 0 0"><div class="skel" style="aspect-ratio:1"></div><div class="skel" style="height:14px;margin-top:10px;width:70%"></div></div>'.repeat(7)}</div></section>`;
@@ -549,8 +589,8 @@ function vPlayer(){
 }
 const libHtml=()=>`<button class="li${view.v==='fav'?' on':''}" data-v="fav"><i style="background:linear-gradient(135deg,#e50914,#4a0509)">♥</i><span><b>Favoris</b><small>${favs.size} chaîne${favs.size>1?'s':''}</small></span></button><button class="li${view.v==='rec'?' on':''}" data-v="rec"><i style="background:linear-gradient(135deg,#d4af37,#5c4610)">🕘</i><span><b>Récentes</b><small>${recent.length} chaîne${recent.length>1?'s':''}</small></span></button>`;
 function srcHtml(){
-  const known=PLS.some(p=>p[1]===curSrc),sel=customMode||!known?'custom':curSrc;
-  return `<label class="src">Source des chaînes<select data-src>${PLS.map(([n,u])=>`<option value="${u}"${u===sel?' selected':''}>${n}</option>`).join('')}</select></label>${sel==='custom'?`<input data-custom type="url" placeholder="Colle un lien .m3u puis Entrée" value="${known?'':esc(curSrc)}">`:''}`;
+  const L=allPLS(),known=L.some(p=>p[1]===curSrc),sel=customMode||!known?'custom':curSrc;
+  return `<label class="src">Source des chaînes<select data-src>${L.map(([n,u])=>`<option value="${u}"${u===sel?' selected':''}>${n}</option>`).join('')}</select></label>${sel==='custom'?`<input data-custom type="url" placeholder="Colle un lien .m3u puis Entrée" value="${known?'':esc(curSrc)}">`:''}`;
 }
 const FREE=[['Arte.tv — cinéma','https://www.arte.tv/fr/videos/cinema/','Films d’auteur, souvent en VF'],['France.tv — films','https://www.france.tv/films/','Films en VF des chaînes publiques'],['Pluto TV','https://pluto.tv/fr','Chaînes de films gratuites'],['Rakuten TV — gratuit','https://www.rakuten.tv/fr','Films gratuits avec pub']];
 const freeHtml=()=>`<div class="src" style="margin-top:22px">Films gratuits (sites officiels)</div>${FREE.map(([n,u,d])=>`<a class="li" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><i style="background:#1b1b1b;box-shadow:inset 0 0 0 2px #d4af37">🎬</i><span><b>${n}</b><small>${d}</small></span></a>`).join('')}`;
@@ -559,7 +599,7 @@ function updLib(){$('libBox').innerHTML=libHtml();$('srcBox').innerHTML=srcHtml(
 function render(){
   ctxs={};ctxN=0;
   const V=view.v;
-  viewEl.innerHTML=V==='lib'?vLib():!all.length?vLoading():V==='search'?vSearch():V==='cat'?vCat():V==='fav'||V==='rec'?vList(V):V==='player'?vPlayer():V==='foot'?vFoot():V==='stand'?vStand():V==='match'?vMatch():vHome();
+  viewEl.innerHTML=V==='lib'?vLib():V==='addlist'?vAddList():!all.length?vLoading():V==='search'?vSearch():V==='cat'?vCat():V==='fav'||V==='rec'?vList(V):V==='player'?vPlayer():V==='foot'?vFoot():V==='stand'?vStand():V==='match'?vMatch():V==='addlist'?vAddList():vHome();
   viewEl.classList.remove('in');void viewEl.offsetWidth;viewEl.classList.add('in');
   document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='lib'&&b.dataset.v==='lib')));
   $('back').hidden=!hist.length;
@@ -675,6 +715,7 @@ document.addEventListener('click',e=>{
   if(d.match){go('match',{m:d.match});return}
   if(d.team!==undefined){const m=matches.find(x=>(x.home===d.team||x.away===d.team)&&x.state!=='post');if(m)go('match',{m:m.id});else toast(d.team+' ne joue pas dans les 3 prochains jours.');return}
   if(d.showbad){store.set('showBad',d.showbad==='1');load(curSrc);return}
+  if(d.dellist!==undefined){const l=mylists.splice(+d.dellist,1)[0];store.set('mylists',mylists);toast('Liste supprimée');if(l&&curSrc===l.url){curSrc=PLS[0][1];load(curSrc)}render();updLib();return}
   if(d.resetbad){badStore={};bad=new Set();store.set('bad2',{});store.set('ok2',{});toast('Liste des chaînes en panne remise à zéro');load(curSrc);return}
   if(d.day!==undefined){view.day=+d.day;render();return}
   if(d.s){const rs=t.closest('.row').querySelector('.rs');rs.scrollBy({left:d.s*rs.clientWidth*.85,behavior:'smooth'});return}
@@ -697,6 +738,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q'){view.q=e.target.valu
 document.addEventListener('change',e=>{
   if(!e.target.matches('[data-src]'))return;
   const u=e.target.value;
+  if(u==='addlist'){go('addlist');updLib();return}
   if(u==='custom'){customMode=true;updLib();if(view.v==='lib')render();document.querySelector('[data-custom]')?.focus()}
   else{customMode=false;updLib();load(u)}
 });
