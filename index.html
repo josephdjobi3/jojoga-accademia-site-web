@@ -324,7 +324,11 @@ const tags=n=>(n.match(/\[([^\]]+)\]/g)||[]).map(t=>t.slice(1,-1)).map(t=>`<span
 const v=$('v'),ov=$('ov'),screen=$('screen'),viewEl=$('view'),main=$('main');
 let all=[],byUrl=new Map(),byCat={},cats=[],playing=null,queue=[],qi=-1,hls=null,timer=null;
 let view={v:'home'},hist=[],ctxs={},ctxN=0,customMode=false;
-let favs=new Set(store.get('favs',[])),recent=store.get('recent',[]),bad=new Set();
+let favs=new Set(store.get('favs',[])),recent=store.get('recent',[]);
+const DAY=864e5;let badStore=store.get('bad2',{});for(const u in badStore)if(Date.now()-badStore[u]>3*DAY)delete badStore[u];
+let bad=new Set(Object.keys(badStore)),hiddenBad=0;
+const markBad=u=>{badStore[u]=Date.now();bad.add(u);store.set('bad2',badStore)};
+const unBad=u=>{if(!bad.has(u))return false;delete badStore[u];bad.delete(u);store.set('bad2',badStore);return true};
 let curSrc=store.get('pl',PLS[0][1]);
 const SEC=location.protocol==='https:';
 if(!PLS.some(p=>p[1]===curSrc)&&/Free-TV/.test(curSrc))curSrc=PLS[0][1];
@@ -360,6 +364,7 @@ async function load(url){
     const only=(PLS.find(p=>p[1]===url)||[])[2];
     if(only&&only!=='🎬 Films'){list=list.filter(c=>c.cats.some(k=>k.includes(only)));byUrl=new Map(list.map(c=>[c.url,c]))}
     else if(only){const fr=new Set(texts.slice(0,3).join('\n').split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#')));list=list.filter(c=>c.cats.includes(only)&&(fr.has(c.url)||/fran|\bvf\b|french/i.test(c.name)));byUrl=new Map(list.map(c=>[c.url,c]))}
+    hiddenBad=list.filter(c=>bad.has(c.url)).length;if(!store.get('showBad',false))list=list.filter(c=>!bad.has(c.url));byUrl=new Map(list.map(c=>[c.url,c]));
     if(!list.length)throw new Error('aucune chaîne trouvée');
     list.forEach((c,i)=>{c.k=i;c.h=hue(c.name);c.s=score(c);c.cats.forEach(k=>(byCat[k]=byCat[k]||[]).push(c))});
     for(const k in byCat)byCat[k].sort((a,b)=>b.s-a.s);
@@ -367,6 +372,7 @@ async function load(url){
     all=list;curSrc=url;store.set('pl',url);
     if(view.v==='cat'&&!byCat[view.cat])view={v:'home'};
     render();updLib();
+    setTimeout(probeAll,4000);
   }catch(e){
     viewEl.innerHTML=`<div class="loading"><h1>Oups…</h1><p>Impossible de charger les chaînes (${esc(e.message)}).</p><p>Vérifie ta connexion internet puis réessaie.</p><button class="more" id="retry">Réessayer</button></div>`;
     $('retry').onclick=()=>load(url);
@@ -417,7 +423,7 @@ async function loadMatches(){
     const res=await Promise.all(LEAGUES.map(async([code,lb])=>{try{
       const j=await getJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/'+code+'/scoreboard?dates='+range);
       return (j.events||[]).map(e=>{const c=(e.competitions||[])[0]||{},cs=c.competitors||[],h=cs.find(x=>x.homeAway==='home')||cs[0]||{},a=cs.find(x=>x.homeAway==='away')||cs[1]||{},st=(e.status||{}).type||{};
-        return {t:new Date(e.date).getTime(),lb,code,home:(h.team||{}).displayName||'',away:(a.team||{}).displayName||'',hl:(h.team||{}).logo||'',al:(a.team||{}).logo||'',hs:h.score,as:a.score,state:st.state||'pre',detail:st.shortDetail||''}});
+        return {id:String(e.id||code+e.date+(h.team||{}).displayName),t:new Date(e.date).getTime(),lb,code,home:(h.team||{}).displayName||'',away:(a.team||{}).displayName||'',hl:(h.team||{}).logo||'',al:(a.team||{}).logo||'',hs:h.score,as:a.score,state:st.state||'pre',detail:st.shortDetail||''}});
     }catch(e){return []}}));
     matches=res.flat().filter(m=>m.t&&m.home&&m.away).sort((x,y)=>x.t-y.t);
   }catch(e){matches=[]}
@@ -429,7 +435,7 @@ const fmtDate=t=>{const d=new Date(t);return d.toLocaleDateString('fr-FR',{weekd
 const team=(n,b)=>`<div>${b?`<img src="${esc(b)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(n)}</b></div>`;
 const mid=m=>m.state==='pre'?'<i>VS</i>':`<i class="sc">${esc(m.hs??'')} - ${esc(m.as??'')}</i>`;
 const mstat=m=>m.state==='in'?`<span class="lv">● EN DIRECT ${esc(m.detail)}</span>`:m.state==='post'?'<span class="md">Terminé</span>':`<span class="md">${esc(fmtDate(m.t))}</span>`;
-const mcard=(m,i)=>`<div class="mc" style="animation-delay:${Math.min(i,8)*40}ms"><small>${esc(m.lb)}</small><div class="mv">${team(m.home,m.hl)}${mid(m)}${team(m.away,m.al)}</div>${mstat(m)}<button data-cat="⚽ Football">Voir les chaînes foot</button></div>`;
+const mcard=(m,i)=>`<div class="mc" role="button" tabindex="0" data-match="${esc(m.id)}" style="animation-delay:${Math.min(i,8)*40}ms"><small>${esc(m.lb)}</small><div class="mv">${team(m.home,m.hl)}${mid(m)}${team(m.away,m.al)}</div>${mstat(m)}<button data-cat="⚽ Football">Voir les chaînes foot</button></div>`;
 function matchesHtml(){
   const up=matches.filter(m=>m.state!=='post').slice(0,20);
   if(!up.length)return '';
@@ -438,7 +444,7 @@ function matchesHtml(){
 function footDay(o){
   const a=dayStart(o).getTime(),b=dayStart(o+1).getTime(),list=matches.filter(m=>m.t>=a&&m.t<b);
   if(!list.length)return `<p class="empty">${matches.length?'Pas de grand match ce jour-là dans ces championnats.':'Programme en cours de chargement… Vérifie ta connexion si rien n’apparaît.'}</p>`;
-  return LEAGUES.map(([,lb])=>{const g=list.filter(m=>m.lb===lb);if(!g.length)return '';return `<h3 class="fl">${esc(lb)}</h3><div class="fg">${g.map((m,i)=>`<div class="fr"><span class="ft">${m.state==='in'?'<b class="lv">LIVE</b>':esc(fmtTime(m.t))}</span><span class="fh">${esc(m.home)}${m.hl?`<img src="${esc(m.hl)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>${mid(m)}<span class="fa">${m.al?`<img src="${esc(m.al)}" alt="" loading="lazy" onerror="this.remove()">`:''}${esc(m.away)}</span></div>`).join('')}</div>`}).join('');
+  return LEAGUES.map(([,lb])=>{const g=list.filter(m=>m.lb===lb);if(!g.length)return '';return `<h3 class="fl">${esc(lb)}</h3><div class="fg">${g.map((m,i)=>`<div class="fr" role="button" tabindex="0" data-match="${esc(m.id)}"><span class="ft">${m.state==='in'?'<b class="lv">LIVE</b>':esc(fmtTime(m.t))}</span><span class="fh">${esc(m.home)}${m.hl?`<img src="${esc(m.hl)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>${mid(m)}<span class="fa">${m.al?`<img src="${esc(m.al)}" alt="" loading="lazy" onerror="this.remove()">`:''}${esc(m.away)}</span></div>`).join('')}</div>`}).join('');
 }
 function vFoot(){
   const d=view.day|0,lab=['Aujourd’hui','Demain','Après-demain'];
@@ -462,13 +468,42 @@ function standHtml(code){
   const s=STAND[code];
   if(!s||s==='loading')return '<p class="empty">Chargement du classement…</p>';
   if(s==='err')return '<p class="empty">Classement indisponible pour le moment. Vérifie ta connexion, puis reviens sur cette page.</p>';
-  return s.map(g=>`${s.length>1?`<h3 class="fl">${esc(g.name)}</h3>`:''}<div class="scroll"><table class="st"><thead><tr><th>#</th><th class="tm">Équipe</th><th>MJ</th><th>G</th><th>N</th><th>P</th><th>DB</th><th>Pts</th></tr></thead><tbody>${g.rows.map(r=>`<tr><td>${esc(r.rank)}</td><td class="tm"><span>${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(r.team)}</b></span></td><td>${esc(r.gp)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td>${esc(r.gd)}</td><td class="pt">${esc(r.pts)}</td></tr>`).join('')}</tbody></table></div>`).join('');
+  return s.map(g=>`${s.length>1?`<h3 class="fl">${esc(g.name)}</h3>`:''}<div class="scroll"><table class="st"><thead><tr><th>#</th><th class="tm">Équipe</th><th>MJ</th><th>G</th><th>N</th><th>P</th><th>DB</th><th>Pts</th></tr></thead><tbody>${g.rows.map(r=>`<tr data-team="${esc(r.team)}" role="button" tabindex="0"><td>${esc(r.rank)}</td><td class="tm"><span>${r.logo?`<img src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<b>${esc(r.team)}</b></span></td><td>${esc(r.gp)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td>${esc(r.gd)}</td><td class="pt">${esc(r.pts)}</td></tr>`).join('')}</tbody></table></div>`).join('');
 }
 function vStand(){
   const lg=view.lg||LEAGUES[0][0],name=(LEAGUES.find(x=>x[0]===lg)||[,''])[1];
   setTimeout(()=>loadStand(lg),0);
   const up=matches.filter(m=>m.code===lg&&m.state!=='post').slice(0,12);
   return `<div class="phead"><span class="big">🏆</span><div><small>Football</small><h1>Classements</h1><p>${esc(name)}</p></div></div><div class="ftabs">${LEAGUES.map(([c,l])=>`<button data-lg="${c}" class="${c===lg?'on':''}">${esc(l)}</button>`).join('')}</div><div id="sbody" style="padding:0 16px">${standHtml(lg)}</div>${up.length?`<section class="row"><div class="rh"><div><h2>Prochains matchs</h2><small>${esc(name)}</small></div></div><div class="mt">${up.map(mcard).join('')}</div></section>`:''}<p class="empty" style="font-size:13px">MJ : matchs joués · G : gagnés · N : nuls · P : perdus · DB : différence de buts. Données ESPN.</p>`;
+}
+
+
+/* ---------- Fiche match ---------- */
+const WHERE={'eng.1':['Canal+ Sport','myCANAL'],'esp.1':['Canal+ Sport','myCANAL'],'fra.1':['Canal+ Sport','myCANAL'],'uefa.champions':['Canal+ Sport ou New World TV','myCANAL'],'uefa.europa':['New World TV','']};
+function vMatch(){
+  const m=matches.find(x=>x.id===view.m);
+  if(!m)return `<div class="loading"><h1>Match introuvable</h1><p>Le programme a peut-être été mis à jour. Retourne dans Foot.</p></div>`;
+  const w=WHERE[m.code];
+  const big=(n,l)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">${l?`<img src="${esc(l)}" alt="" style="width:72px;height:72px;object-fit:contain" onerror="this.remove()">`:''}<b style="font-size:18px;line-height:1.2">${esc(n)}</b></div>`;
+  return `<div class="phead" style="flex-direction:column;align-items:stretch;gap:18px"><small style="color:var(--gold)">${esc(m.lb)}</small><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px">${big(m.home,m.hl)}<div style="text-align:center">${m.state==='pre'?`<div style="font-size:34px;font-weight:800">${esc(fmtTime(m.t))}</div>`:`<div style="font-size:40px;font-weight:800;color:var(--gold)">${esc(m.hs??'')} - ${esc(m.as??'')}</div>`}<div style="font-size:13px;color:#ffffffcc">${m.state==='in'?'<span class="lv">● EN DIRECT '+esc(m.detail)+'</span>':m.state==='post'?'Terminé':esc(new Date(m.t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}</div></div>${big(m.away,m.al)}</div></div>
+  <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px;max-width:720px">
+    <h2 style="margin:0;font-size:20px">📺 Où regarder en RDC</h2>
+    <div class="mc" style="animation:none">${w?`<b style="font-size:17px">${esc(w[0])}</b><span class="md">Chaîne payante, avec un abonnement${w[1]?' (aussi dans l’application '+esc(w[1])+')':''}. Les droits peuvent varier selon le match.</span>${w[1]?'<a class="more" style="margin:4px 0 0;text-align:center;text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:center" href="https://www.canalplus.com/" target="_blank" rel="noopener">Ouvrir myCANAL</a>':''}`:`<b>Diffuseur en RDC non communiqué</b><span class="md">Je n’ai pas d’information fiable sur la chaîne qui diffuse cette compétition en RDC.</span>`}</div>
+    <button class="more" style="margin:0" data-cat="⚽ Football">Voir les chaînes foot gratuites de Djobi Tv</button>
+    <button class="more" style="margin:0" data-lg="${esc(m.code)}" data-v="stand">🏆 Classement ${esc(m.lb)}</button>
+  </div>`;
+}
+/* ---------- Vérification automatique des chaînes (appli Android) ---------- */
+async function testStream(u){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)return false;const ct=r.headers.get('content-type')||'';const rd=r.body.getReader();const {value}=await rd.read();ctl.abort();const txt=new TextDecoder().decode(value||new Uint8Array()).slice(0,300);return txt.includes('#EXTM')||/video|mpegurl|octet|mp2t/i.test(ct)}catch(e){return false}finally{clearTimeout(to)}}
+let probing=false;
+async function probeAll(){
+  if(!window.DjobiAndroid||probing||!all.length)return;probing=true;
+  const ok=store.get('ok2',{}),now=Date.now(),todo=all.filter(c=>!(ok[c.url]&&now-ok[c.url]<DAY));
+  let i=0,n=0,dead=0;
+  const show=()=>{const e=$('probeTxt');if(e)e.textContent=n<todo.length?` Vérification : ${n}/${todo.length}…`:` Vérification terminée (${dead} en panne).`};
+  const worker=async()=>{while(i<todo.length){const c=todo[i++];if(await testStream(c.url))ok[c.url]=Date.now();else{markBad(c.url);dead++}n++;if(n%20===0){store.set('ok2',ok);show()}}};
+  await Promise.all(Array.from({length:8},worker));store.set('ok2',ok);show();probing=false;
+  if(dead&&!store.get('showBad',false)){toast(dead+' chaîne'+(dead>1?'s':'')+' en panne retirée'+(dead>1?'s':''));if(view.v!=='player'){const keep=view;load(curSrc).then(()=>{})}}
 }
 
 /* ---------- Vues ---------- */
@@ -505,7 +540,8 @@ function vList(kind){
   if(!arr.length)return head+`<p class="empty">${fav?'Appuie sur ♥ pendant qu’une chaîne passe pour la retrouver ici.':'Les chaînes que tu regardes apparaîtront ici.'}</p>`;
   return head+`<div class="acts" style="--h:${h}"><button class="gp" data-ch="${arr[0].k}" data-cx="${cx}" aria-label="Lecture">${PLAY}</button></div><div class="tl">${arr.map((c,i)=>`<div class="tr${isCur(c)}" role="button" tabindex="0" data-ch="${c.k}" data-cx="${cx}" style="--d:${Math.min(i,15)}"><span class="n">${i+1}</span>${art(c)}<div class="tt"><b>${esc(clean(c.name))}</b><small>${esc(c.cats.join(' · '))}</small></div><button class="hb${favs.has(c.url)?' on':''}" data-fav="${c.k}" aria-label="Favori">♥</button></div>`).join('')}</div>`;
 }
-function vLib(){return `<div class="phead" style="--h:140"><div><small>Djobi Tv</small><h1>Bibliothèque</h1></div></div><div style="padding:16px">${libHtml()}${srcHtml()}${freeHtml()}</div>`}
+function vLib(){return `<div class="phead" style="--h:140"><div><small>Djobi Tv</small><h1>Bibliothèque</h1></div></div><div style="padding:16px">${libHtml()}${srcHtml()}${badHtml()}${freeHtml()}</div>`}
+const badHtml=()=>`<div class="src" style="margin-top:18px">Chaînes en panne</div><p style="margin:6px 8px;color:var(--mut);font-size:13px">${store.get('showBad',false)?'Elles sont affichées.':(hiddenBad?hiddenBad+' chaîne'+(hiddenBad>1?'s':'')+' qui ne marchent pas sont masquées.':'Les chaînes qui ne marchent pas sont masquées automatiquement.')}<span id="probeTxt"></span></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 8px"><button class="pill" style="min-height:36px;font-size:13px" data-showbad="${store.get('showBad',false)?'0':'1'}">${store.get('showBad',false)?'Les masquer':'Les afficher quand même'}</button><button class="pill" style="min-height:36px;font-size:13px" data-resetbad="1">Tout revérifier</button></div>`;
 function vPlayer(){
   if(!playing)return `<div class="loading"><h1>Rien en lecture</h1><p>Choisis une chaîne dans l’accueil ou dans les catégories.</p></div>`;
   const c=playing,nxt=queue.slice(qi+1).concat(queue.slice(0,qi)).slice(0,20);
@@ -518,12 +554,12 @@ function srcHtml(){
 }
 const FREE=[['Arte.tv — cinéma','https://www.arte.tv/fr/videos/cinema/','Films d’auteur, souvent en VF'],['France.tv — films','https://www.france.tv/films/','Films en VF des chaînes publiques'],['Pluto TV','https://pluto.tv/fr','Chaînes de films gratuites'],['Rakuten TV — gratuit','https://www.rakuten.tv/fr','Films gratuits avec pub']];
 const freeHtml=()=>`<div class="src" style="margin-top:22px">Films gratuits (sites officiels)</div>${FREE.map(([n,u,d])=>`<a class="li" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><i style="background:#1b1b1b;box-shadow:inset 0 0 0 2px #d4af37">🎬</i><span><b>${n}</b><small>${d}</small></span></a>`).join('')}`;
-function updLib(){$('libBox').innerHTML=libHtml();$('srcBox').innerHTML=srcHtml()+freeHtml()}
+function updLib(){$('libBox').innerHTML=libHtml();$('srcBox').innerHTML=srcHtml()+badHtml()+freeHtml()}
 
 function render(){
   ctxs={};ctxN=0;
   const V=view.v;
-  viewEl.innerHTML=V==='lib'?vLib():!all.length?vLoading():V==='search'?vSearch():V==='cat'?vCat():V==='fav'||V==='rec'?vList(V):V==='player'?vPlayer():V==='foot'?vFoot():V==='stand'?vStand():vHome();
+  viewEl.innerHTML=V==='lib'?vLib():!all.length?vLoading():V==='search'?vSearch():V==='cat'?vCat():V==='fav'||V==='rec'?vList(V):V==='player'?vPlayer():V==='foot'?vFoot():V==='stand'?vStand():V==='match'?vMatch():vHome();
   viewEl.classList.remove('in');void viewEl.offsetWidth;viewEl.classList.add('in');
   document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===V||(V==='lib'&&b.dataset.v==='lib')));
   $('back').hidden=!hist.length;
@@ -563,7 +599,7 @@ function attempt(){
 function nextTry(){tryI++;attempt()}
 function fail(){
   if(!playing)return;
-  bad.add(playing.url);stop();mode='';
+  markBad(playing.url);stop();mode='';
   const mixed=location.protocol==='https:'&&/^http:/i.test(playing.url);
   showOv(`<div style="font-size:30px">📡</div><div><b>${esc(clean(playing.name))}</b> ne répond pas.<br><span style="color:#aaa;font-size:.9em">${mixed?'Cette chaîne n’est pas sécurisée (http) et le navigateur la bloque.':'Hors ligne ou bloquée dans ton pays.'}</span></div><button data-skip="1">Chaîne suivante ▶</button>`);
 }
@@ -580,7 +616,7 @@ function play(c,list){
 }
 function step(d){if(!queue.length)return;qi=(qi+d+queue.length)%queue.length;play(queue[qi],queue);if(view.v==='player')render();else markCur()}
 function markCur(){document.querySelectorAll('[data-ch]').forEach(e=>{const c=all[e.dataset.ch];if(c&&!e.classList.contains('gp'))e.classList.toggle('cur',!!playing&&c.url===playing.url)})}
-v.addEventListener('playing',()=>{clearTimeout(timer);ov.hidden=true;if(playing&&bad.delete(playing.url))markCur();updBar()});
+v.addEventListener('playing',()=>{clearTimeout(timer);ov.hidden=true;if(playing&&unBad(playing.url))markCur();updBar()});
 v.addEventListener('pause',updBar);
 const AND=window.DjobiAndroid;
 v.addEventListener('playing',()=>{try{AND&&AND.keepOn(true)}catch(e){}});
@@ -630,12 +666,16 @@ function recToggle(){
 
 /* ---------- Événements ---------- */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button,[data-ch],[data-v]');if(!t)return;
+  const t=e.target.closest('button,[data-ch],[data-v],[data-match],[data-team]');if(!t)return;
   const d=t.dataset;
   if(d.fav){e.stopPropagation();toggleFav(all[d.fav]);return}
   if(d.rec){recToggle();return}
   if(d.skip){step(1);return}
-  if(d.lg){view.lg=d.lg;render();return}
+  if(d.lg){if(d.v){go(d.v,{lg:d.lg});return}view.lg=d.lg;render();return}
+  if(d.match){go('match',{m:d.match});return}
+  if(d.team!==undefined){const m=matches.find(x=>(x.home===d.team||x.away===d.team)&&x.state!=='post');if(m)go('match',{m:m.id});else toast(d.team+' ne joue pas dans les 3 prochains jours.');return}
+  if(d.showbad){store.set('showBad',d.showbad==='1');load(curSrc);return}
+  if(d.resetbad){badStore={};bad=new Set();store.set('bad2',{});store.set('ok2',{});toast('Liste des chaînes en panne remise à zéro');load(curSrc);return}
   if(d.day!==undefined){view.day=+d.day;render();return}
   if(d.s){const rs=t.closest('.row').querySelector('.rs');rs.scrollBy({left:d.s*rs.clientWidth*.85,behavior:'smooth'});return}
   if(d.cat){go('cat',{cat:d.cat});return}
