@@ -345,6 +345,7 @@ const v=$('v'),ov=$('ov'),screen=$('screen'),viewEl=$('view'),main=$('main');
 let all=[],byUrl=new Map(),byCat={},cats=[],playing=null,queue=[],qi=-1,hls=null,timer=null;
 let view={v:'home'},hist=[],ctxs={},ctxN=0,customMode=false;
 let favs=new Set(store.get('favs',[])),recent=store.get('recent',[]);
+if(!store.get('unhide25',0)){store.set('bad2',{});store.set('ok2',{});store.set('unhide25',1)}
 const DAY=864e5;let badStore=store.get('bad2',{});for(const u in badStore)if(Date.now()-badStore[u]>3*DAY)delete badStore[u];
 let bad=new Set(Object.keys(badStore)),hiddenBad=0;
 const markBad=u=>{badStore[u]=Date.now();bad.add(u);store.set('bad2',badStore)};
@@ -382,7 +383,7 @@ async function load(url){
       return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
     }catch(e){return ''}}));
     const parts=url.split('|');let list=[];
-    const FRS=/languages\/fra\.|countries\/fr\.|playlist_france/,frU=new Set();texts.forEach((t,i)=>{if(FRS.test(parts0[i]||''))t.split(/\r?\n/).forEach(x=>{x=x.trim();if(x&&!x.startsWith('#'))frU.add(x)})});
+    const FRS=/languages\/fra\.|countries\/(fr|be|ci|cm|sn|cd|cg)\.|playlist_(france|belgium)/,frU=new Set();texts.forEach((t,i)=>{if(FRS.test(parts0[i]||''))t.split(/\r?\n/).forEach(x=>{x=x.trim();if(x&&!x.startsWith('#'))frU.add(x)})});
     texts.forEach((t,i)=>{const got=parse(t),pi=parts0[i]||'',tag=/countries\/cd\.|languages\/(lin|kon|mkw)\./.test(pi)?'🇨🇩 RD Congo':/countries\/cg\./.test(pi)?'🇨🇬 Congo-Brazzaville':/countries\/in\./.test(pi)?'🇮🇳 Inde':'';if(tag)got.forEach(c=>{if(!c.cats.includes(tag))c.cats.unshift(tag)});list.push(...got)});
     list.forEach(c=>{c.fr=frU.has(c.url)||/\bvf\b|french|fran[cç]ais|\(fr\)/i.test(c.name)});
     const only=(PLS.find(p=>p[1]===url)||[])[2];
@@ -533,15 +534,15 @@ function vMatch(){
   </div>`;
 }
 /* ---------- Vérification automatique des chaînes (appli Android) ---------- */
-async function testStream(u){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)return false;const ct=r.headers.get('content-type')||'';const rd=r.body.getReader();const {value}=await rd.read();ctl.abort();const txt=new TextDecoder().decode(value||new Uint8Array()).slice(0,300);return txt.includes('#EXTM')||/video|mpegurl|octet|mp2t/i.test(ct)}catch(e){return false}finally{clearTimeout(to)}}
+async function testStream(u){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),15000);try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)return false;const ct=r.headers.get('content-type')||'';const rd=r.body.getReader();const {value}=await rd.read();ctl.abort();const txt=new TextDecoder().decode(value||new Uint8Array()).slice(0,300);return txt.includes('#EXTM')||/video|mpegurl|octet|mp2t/i.test(ct)}catch(e){return false}finally{clearTimeout(to)}}
 let probing=false;
 async function probeAll(){
   if(!window.DjobiAndroid||probing||!all.length)return;probing=true;
   const ok=store.get('ok2',{}),now=Date.now(),todo=all.filter(c=>!(ok[c.url]&&now-ok[c.url]<DAY));
-  let i=0,n=0,dead=0;
+  let i=0,n=0,dead=0;const fails=store.get('fails',{});
   const show=()=>{const e=$('probeTxt');if(e)e.textContent=n<todo.length?` Vérification : ${n}/${todo.length}…`:` Vérification terminée (${dead} en panne).`};
-  const worker=async()=>{while(i<todo.length){const c=todo[i++];if(await testStream(c.url))ok[c.url]=Date.now();else{markBad(c.url);dead++}n++;if(n%20===0){store.set('ok2',ok);show()}}};
-  await Promise.all(Array.from({length:8},worker));store.set('ok2',ok);show();probing=false;
+  const worker=async()=>{while(i<todo.length){const c=todo[i++];if(await testStream(c.url)||await testStream(c.url)){ok[c.url]=Date.now();delete fails[c.url]}else{fails[c.url]=(fails[c.url]||0)+1;if(fails[c.url]>=2){markBad(c.url);dead++}}n++;if(n%20===0){store.set('ok2',ok);show()}}};
+  await Promise.all(Array.from({length:4},worker));store.set('ok2',ok);store.set('fails',fails);show();probing=false;
   if(dead&&!store.get('showBad',false)){toast(dead+' chaîne'+(dead>1?'s':'')+' en panne retirée'+(dead>1?'s':''));if(view.v!=='player'){const keep=view;load(curSrc).then(()=>{})}}
 }
 
@@ -619,7 +620,7 @@ function vList(kind){
   if(!arr.length)return head+`<p class="empty">${fav?'Appuie sur ♥ pendant qu’une chaîne passe pour la retrouver ici.':'Les chaînes que tu regardes apparaîtront ici.'}</p>`;
   return head+`<div class="acts" style="--h:${h}"><button class="gp" data-ch="${arr[0].k}" data-cx="${cx}" aria-label="Lecture">${PLAY}</button></div><div class="tl">${arr.map((c,i)=>`<div class="tr${isCur(c)}" role="button" tabindex="0" data-ch="${c.k}" data-cx="${cx}" style="--d:${Math.min(i,15)}"><span class="n">${i+1}</span>${art(c)}<div class="tt"><b>${esc(clean(c.name))}</b><small>${esc(c.cats.join(' · '))}</small></div><button class="hb${favs.has(c.url)?' on':''}" data-fav="${c.k}" aria-label="Favori">♥</button></div>`).join('')}</div>`;
 }
-function vLib(){return `<div class="phead" style="--h:140"><div><small>Djobi Tv · version 2.4</small><h1>Bibliothèque</h1></div></div><div style="padding:16px">${libHtml()}${srcHtml()}${badHtml()}${freeHtml()}</div>`}
+function vLib(){return `<div class="phead" style="--h:140"><div><small>Djobi Tv · version 2.5</small><h1>Bibliothèque</h1></div></div><div style="padding:16px">${libHtml()}${srcHtml()}${badHtml()}${freeHtml()}</div>`}
 const badHtml=()=>`<div class="src" style="margin-top:18px">Chaînes en panne</div><p style="margin:6px 8px;color:var(--mut);font-size:13px">${store.get('showBad',false)?'Elles sont affichées.':(hiddenBad?hiddenBad+' chaîne'+(hiddenBad>1?'s':'')+' qui ne marchent pas sont masquées.':'Les chaînes qui ne marchent pas sont masquées automatiquement.')}<span id="probeTxt"></span></p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 8px"><button class="pill" style="min-height:36px;font-size:13px" data-showbad="${store.get('showBad',false)?'0':'1'}">${store.get('showBad',false)?'Les masquer':'Les afficher quand même'}</button><button class="pill" style="min-height:36px;font-size:13px" data-resetbad="1">Tout revérifier</button></div>`;
 function vPlayer(){
   if(!playing)return `<div class="loading"><h1>Rien en lecture</h1><p>Choisis une chaîne dans l’accueil ou dans les catégories.</p></div>`;
