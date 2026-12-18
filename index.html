@@ -458,7 +458,7 @@ function footDay(o){
 }
 function vFoot(){
   const d=view.day|0,lab=['Aujourd’hui','Demain','Après-demain'];
-  return `<div class="phead"><span class="big">⚽</span><div><small>Football</small><h1>Programme foot</h1><p>Ligue des champions, LaLiga, Premier League, Ligue 1, Serie A, Bundesliga, Europa, CAF</p></div></div><div style="padding:16px 24px 0"><button class="more" style="margin:0" data-v="stand">🏆 Voir les classements</button></div><div class="ftabs">${lab.map((l,i)=>`<button data-day="${i}" class="${i===d?'on':''}">${l}<small>${esc(dayStart(i).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))}</small></button>`).join('')}</div><div id="fbody" style="padding:0 16px">${footDay(d)}</div><div style="padding:16px 24px"><button class="more" data-cat="⚽ Football">Voir les chaînes foot</button><p class="empty" style="padding:8px 0">Les grands matchs passent surtout sur des chaînes payantes. Le programme vient d’ESPN et se met à jour toutes les 2 minutes.</p></div>`;
+  return `<div class="phead"><span class="big">⚽</span><div><small>Football</small><h1>Programme foot</h1><p>Ligue des champions, LaLiga, Premier League, Ligue 1, Serie A, Bundesliga, Europa, CAF</p></div></div><div style="padding:16px 24px 0"><button class="more" style="margin:0" data-v="stand">🏆 Voir les classements</button></div><div class="ftabs">${lab.map((l,i)=>`<button data-day="${i}" class="${i===d?'on':''}">${l}<small>${esc(dayStart(i).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}))}</small></button>`).join('')}</div><div id="fbody" style="padding:0 16px">${footDay(d)}</div><div style="padding:8px 16px"><h3 class="fl" style="margin-left:8px">Foot officiel gratuit</h3>${footLinks()}</div><div style="padding:16px 24px"><button class="more" data-cat="⚽ Football">Voir les chaînes foot</button><p class="empty" style="padding:8px 0">Les grands matchs passent surtout sur des chaînes payantes. Le programme vient d’ESPN et se met à jour toutes les 2 minutes.</p></div>`;
 }
 
 
@@ -500,6 +500,7 @@ function vMatch(){
     <h2 style="margin:0;font-size:20px">📺 Où regarder en RDC</h2>
     <div class="mc" style="animation:none">${w?`<b style="font-size:17px">${esc(w[0])}</b><span class="md">Chaîne payante, avec un abonnement${w[1]?' (aussi dans l’application '+esc(w[1])+')':''}. Les droits peuvent varier selon le match.</span>${w[1]?'<a class="more" style="margin:4px 0 0;text-align:center;text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:center" href="https://www.canalplus.com/" target="_blank" rel="noopener">Ouvrir myCANAL</a>':''}`:`<b>Diffuseur en RDC non communiqué</b><span class="md">Je n’ai pas d’information fiable sur la chaîne qui diffuse cette compétition en RDC.</span>`}</div>
     <button class="more" style="margin:0" data-cat="⚽ Football">Voir les chaînes foot gratuites de Djobi Tv</button>
+    <div><h3 class="fl" style="margin:6px 0">Foot officiel gratuit</h3>${footLinks()}</div>
     <button class="more" style="margin:0" data-lg="${esc(m.code)}" data-v="stand">🏆 Classement ${esc(m.lb)}</button>
   </div>`;
 }
@@ -593,7 +594,9 @@ function srcHtml(){
   return `<label class="src">Source des chaînes<select data-src>${L.map(([n,u])=>`<option value="${u}"${u===sel?' selected':''}>${n}</option>`).join('')}</select></label>${sel==='custom'?`<input data-custom type="url" placeholder="Colle un lien .m3u puis Entrée" value="${known?'':esc(curSrc)}">`:''}`;
 }
 const FREE=[['Arte.tv — cinéma','https://www.arte.tv/fr/videos/cinema/','Films d’auteur, souvent en VF'],['France.tv — films','https://www.france.tv/films/','Films en VF des chaînes publiques'],['Pluto TV','https://pluto.tv/fr','Chaînes de films gratuites'],['Rakuten TV — gratuit','https://www.rakuten.tv/fr','Films gratuits avec pub']];
-const freeHtml=()=>`<div class="src" style="margin-top:22px">Films gratuits (sites officiels)</div>${FREE.map(([n,u,d])=>`<a class="li" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><i style="background:#1b1b1b;box-shadow:inset 0 0 0 2px #d4af37">🎬</i><span><b>${n}</b><small>${d}</small></span></a>`).join('')}`;
+const FOOTL=[['FIFA+','https://www.fifa.com/fifaplus','Matchs, archives et émissions de la FIFA'],['UEFA.tv','https://www.uefa.tv/','Vidéos et matchs de l’UEFA'],['CAF TV','https://www.cafonline.com/caf-tv/','Le foot africain de la CAF']];
+const footLinks=()=>FOOTL.map(([n,u,d])=>`<a class="li" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><i style="background:#1b1b1b;box-shadow:inset 0 0 0 2px #d4af37">⚽</i><span><b>${n}</b><small>${d}</small></span></a>`).join('');
+const freeHtml=()=>`<div class="src" style="margin-top:22px">Foot officiel gratuit</div>${footLinks()}<div class="src" style="margin-top:22px">Films gratuits (sites officiels)</div>${FREE.map(([n,u,d])=>`<a class="li" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><i style="background:#1b1b1b;box-shadow:inset 0 0 0 2px #d4af37">🎬</i><span><b>${n}</b><small>${d}</small></span></a>`).join('')}`;
 function updLib(){$('libBox').innerHTML=libHtml();$('srcBox').innerHTML=srcHtml()+badHtml()+freeHtml()}
 
 function render(){
